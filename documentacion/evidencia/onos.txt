@@ -3,10 +3,17 @@
 ---
 of:0000000000000003 True OF_13 10.100.0.3
 of:0000000000000004 True OF_13 10.100.0.4
-of:0000000000000007 True OF_13 10.100.0.7
-of:0000000000000008 True OF_13 10.100.0.8
 of:0000000000000005 True OF_13 10.100.0.5
 of:0000000000000006 True OF_13 10.100.0.6
+of:0000000000000007 True OF_13 10.100.0.7
+of:0000000000000008 True OF_13 10.100.0.8
 ---
-{"master":"192.168.0.17","backups":["192.168.0.16"]}
-enlaces LLDP: 18
+enlaces LLDP: 18 · hosts: 6 · intents: 0
+apps activas: org.g05.inband, org.onosproject.drivers, org.onosproject.gui, org.onosproject.hostprovider, org.onosproject.lldpprovider, org.onosproject.openflow, org.onosproject.openflow-base, org.onosproject.optical-model, org.opencord.aaa, org.opencord.sadis
+--- reglas que ONOS gestiona, por switch y appId
+core-1      7 reglas  tablas {0: 7}  {'org.onosproject.core': 7}  meters 0
+core-2      4 reglas  tablas {0: 4}  {'org.onosproject.core': 4}  meters 0
+dc-dist     6 reglas  tablas {0: 6}  {'org.onosproject.core': 6}  meters 0
+r-sw1     109 reglas  tablas {0: 17, 1: 13, 2: 2, 3: 5, 4: 58, 5: 14}  {'edu.pucp.r2ctl': 105, 'org.onosproject.core': 4}  meters 2
+r-sw2       4 reglas  tablas {0: 4}  {'org.onosproject.core': 4}  meters 0
+s-dist      4 reglas  tablas {0: 4}  {'org.onosproject.core': 4}  meters 0

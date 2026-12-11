@@ -41,8 +41,8 @@ RENUM = {
     'Pruebas adicionales': ('Suites adicionales', 'h3'),
     '7. Métricas del requerimiento específico (R3) y de R4': ('4.5 Resultados de R3 y R4 en el slice', 'h2'),
     'R3: ataques desde un usuario autenticado (prueba-r3.sh, corrida del 24/11/2026)':
-        ('R3: ataques desde un usuario autenticado (prueba-r3.sh)', 'h3'),
-    'R4: DDoS (prueba-r4.sh)': ('R4: DDoS por consumo de ancho de banda (prueba-r4.sh)', 'h3'),
+        ('R3: ataques desde un usuario autenticado (prueba-r3.sh, corrida del 24/11/2026)', 'h3'),
+    'R4: DDoS (prueba-r4.sh)': ('R4: DDoS por consumo de ancho de banda (prueba-r4.sh, corrida del 24/11/2026)', 'h3'),
     'Recursos de los switches y del controlador (prueba-r2-escala.sh)':
         ('Recursos de los switches y del controlador (prueba-r2-escala.sh)', 'h3'),
     '8. Conclusiones': ('6. Conclusiones', 'h1'),
@@ -90,11 +90,15 @@ def portada(story):
     story.append(tabla([
         ['Sección', 'Contenido'],
         ['0', 'Guía de evidencias para la rúbrica (dónde se justifica cada criterio)'],
-        ['1', 'Arquitectura final: planos, módulos, despliegue, API entre módulos, cambios respecto al Ex1 y topología'],
-        ['2', 'High Level Software Design de todos los módulos: R1, R2, R3, R4, control in-band, redundancia, clúster, DHCP'],
-        ['3', 'Low Level Software Design: pipeline OpenFlow, funciones, estructuras de datos, parámetros, APIs y análisis cuantitativo'],
-        ['4', 'Plan de pruebas con resultados: unitarias (fichas), funcionales y de carga en el slice, pruebas de falla'],
-        ['5', 'Código del prototipo: repositorio, estructura, README, instalación y ejecución'],
+        ['1', 'Arquitectura final: planos, módulos, despliegue, API entre módulos, cambios respecto al Ex1, topología, '
+              'servicios de la intranet y nombres DNS'],
+        ['2', 'High Level Software Design de todos los módulos: R1, R2, R3, R4, control in-band, redundancia, clúster, DHCP, '
+              'arranque y operación del slice'],
+        ['3', 'Low Level Software Design: pipeline OpenFlow, funciones, estructuras de datos, parámetros, APIs y análisis '
+              'cuantitativo (incluye ocupación de tablas por switch y aplicaciones de ONOS)'],
+        ['4', 'Plan de pruebas con resultados: unitarias (fichas), funcionales y de carga en el slice, demostración por rol, '
+              're-ejecución del 11/12/2026, pruebas de falla y de operación'],
+        ['5', 'Código del prototipo: repositorio, estructura, README, instalación, ejecución y guion de la demostración'],
         ['6', 'Conclusiones'],
         ['Anexos', 'A: plano de control · B: evidencia de R1–R4 en el slice · C: salida de pytest -v'],
     ], [2 * cm, 15 * cm]))
@@ -111,17 +115,26 @@ def seccion_0(story):
     story.append(tabla([
         ['Req.', 'Criterio', 'Evidencia en este reporte'],
         ['R0', 'Orden, LLSD con APIs, plan de pruebas', '§1–§6 (estructura), §3 (LLSD y APIs §3.4), §4 (plan y resultados)'],
-        ['R0', 'Visión, madurez, rigurosidad, costo/escalabilidad', '§1.3, §2.1, §3.5 (análisis cuantitativo), §6'],
+        ['R0', 'Visión, madurez, rigurosidad, costo/escalabilidad', '§1.3, §2.1, §2.9, §3.5 (análisis cuantitativo; §3.5.6 '
+               'ocupación de tablas y aplicaciones de ONOS), §4.7 (operación), §6'],
         ['R1', 'Bloqueo de accesos inválidos (%)', '§4.3 tabla «R1: accesos inválidos» (21/21, 100 %); fichas 1.1.2 y 1.2.1'],
         ['R1', 'Latencia de autenticación', '§4.3 «R1: latencia» (EAP-TLS 82 ms mediana); §3.5.1'],
-        ['R1', 'Escalabilidad: roles y logins/s', '§3.5.1 (costo por rol); §4.3 «R1: autenticaciones por segundo» (~33/s)'],
-        ['R1', 'Roles, permisos y flujo según LLSD; API; intentos fallidos; pruebas', '§2.4, §3.2, §3.4; fichas 1.1.1–1.2.1; Anexo B (radius.log)'],
-        ['R2', 'Escalabilidad: nodos, recursos, sesiones, tasa de sesiones', '§3.5.2 y §4.4 (prueba-r2-escala.sh: 0–200 sesiones, 30–54 sesiones/s)'],
-        ['R2', 'Bloqueo, recursos críticos, ACLs, integración con R1, logs', '§2.3 (matriz), §3.1 (T4), fichas 2.1.1–2.3.1, §4.4 (216 pruebas, 53/53 registrados)'],
-        ['R3', 'Detección, falsas alertas, sesiones/s, escalabilidad, tiempos', '§4.5 (8/8, 0 falsos, 400 sesiones/s sin pérdidas, 0,3–4,7 s); §3.5.3'],
-        ['R3', 'Herramientas del LLSD, mitigación, registro de incidentes', '§2.5, §3.1 (T1/T2), fichas 3.1.1–3.3.1, Anexo B (incidentes)'],
-        ['R4', 'Detección, fuente correcta, falsos positivos, escalabilidad, tiempos', '§4.5 (2/2 escenarios, 3/3 fuentes, 0 falsos, 13,6 s / 148 ms); §3.5.4'],
-        ['R4', 'Detección y mitigación según LLSD sin afectar tráfico inocuo', '§2.6, §3.1 (T2 39000 + meter), fichas 4.1.1–4.2.2, testigo a 921 Mbit/s'],
+        ['R1', 'Escalabilidad: roles y logins/s', '§3.5.1 (costo por rol); §4.3 «R1: autenticaciones por segundo» (~33/s); '
+               '§3.5.6 (AAA: un supplicant por puerto)'],
+        ['R1', 'Roles, permisos y flujo según LLSD; API; intentos fallidos; pruebas', '§2.4, §3.2, §3.4; fichas 1.1.1–1.2.1; '
+               '§4.7 (login de alu01 tras la recuperación); Anexo B (radius.log)'],
+        ['R2', 'Escalabilidad: nodos, recursos, sesiones, tasa de sesiones', '§3.5.2, §3.5.6 (reglas por switch: acceso frente a '
+               'núcleo) y §4.4 (prueba-r2-escala.sh: 0–200 sesiones, 30–54 sesiones/s)'],
+        ['R2', 'Bloqueo, recursos críticos, ACLs, integración con R1, logs', '§2.3 (matriz), §3.1 (T4), fichas 2.1.1–2.3.1, '
+               '§4.4 (216 pruebas, 53/53 registrados; Notas: doc01 sí, alu01 no)'],
+        ['R3', 'Detección, falsas alertas, sesiones/s, escalabilidad, tiempos', '§4.5 (8/8, 0 falsos, 400 sesiones/s sin '
+               'pérdidas); re-ejecución del 11/12 (8/8 en 0,3–2,4 s); §3.5.3'],
+        ['R3', 'Herramientas del LLSD, mitigación, registro de incidentes', '§2.6, §3.1 (T1/T2), fichas 3.1.1–3.3.1, '
+               '§4.7 (registro robusto a líneas cortadas), Anexo B (incidentes)'],
+        ['R4', 'Detección, fuente correcta, falsos positivos, escalabilidad, tiempos', '§4.5 (2/2 escenarios, 3/3 fuentes, '
+               '0 falsos); re-ejecución del 11/12 (12,6 s / 13,7 s, mitigación 115–170 ms); §3.5.4'],
+        ['R4', 'Detección y mitigación según LLSD sin afectar tráfico inocuo', '§2.7, §3.1 (T2 39000 + meter), fichas '
+               '4.1.1–4.2.2, testigo a 1 061–1 092 Mbit/s sin limitar'],
         ['R5', 'Seguridad perimetral', 'Fuera del alcance implementado: el G05 implementó R1, R2, R3 (específico) y R4 (adicional)'],
         ['—', 'Código y README', '§5; repositorio con README de instalación y ejecución'],
     ], [1.1 * cm, 6.2 * cm, 9.7 * cm]))
@@ -149,9 +162,33 @@ def seccion_1(story):
          'El VNRT no entrega unicast ajeno al IDS'],
         ['R4', '—', 'Monitor de contadores de ONOS + meters OpenFlow por fuente (T2 39000)',
          'Requerimiento adicional'],
+        ['Servicios', 'Banners de prueba', 'DNS autoritativo de campus.lab (10.100.1.130); páginas HTML por recurso '
+         '(Portal, Mesa de Ayuda, Notas) servidas por svc.py', 'Demostrar R2 con la misma URL para distintos roles'],
+        ['Operación', '—', 'Arranque reproducible tras reinicio del VNRT (g05-puertos-acceso), recuperación documentada '
+         'del estado de Atomix, registro de incidentes tolerante a cortes', 'Fallas reales del 11/12/2026 (§4.7)'],
     ], [2.2 * cm, 3.6 * cm, 6.6 * cm, 4.6 * cm]))
     story.append(PageBreak())
     gi.seccion_2(story)
+    sin_salto(story)
+    story.append(P('1.5 Servicios de la intranet y nombres DNS', 'h2'))
+    story.append(P('Los usuarios reciben por DHCP (Kea) el DNS 10.100.1.130, autoritativo de la zona '
+                   '<font name="Mono">campus.lab</font> (flag aa, con resolución inversa). Cada usuario simulado tiene '
+                   'además su <font name="Mono">/etc/netns/u-*/resolv.conf</font> con ese servidor y '
+                   '<font name="Mono">search campus.lab</font>. Verificado el 11/12/2026 desde alu01, un invitado y un '
+                   'docente: los cinco nombres resuelven y el Portal se abre por nombre.', 'n'))
+    story.append(tabla([
+        ['Servicio', 'Nombre DNS', 'Dirección IP', 'Recurso R2', 'Contenido (svc.py)'],
+        ['Portal', 'portal.campus.lab', '10.100.1.10', 'G10 · general', 'Página HTML del campus'],
+        ['Mesa de Ayuda', 'mesa-ayuda.campus.lab', '10.100.1.150', 'G12 · general (también cuarentena)', 'Página HTML de soporte'],
+        ['DNS', 'dns.campus.lab', '10.100.1.130', 'G11 · general', 'DNS autoritativo de campus.lab'],
+        ['LDAP', 'ldap.campus.lab', '10.100.0.18', 'G02 · crítico', 'OpenLDAP (identidades y grupos de rol)'],
+        ['RADIUS', 'radius.campus.lab', '10.100.0.34', 'G03 · crítico', 'FreeRADIUS (EAP-TLS)'],
+        ['Notas', '—', '10.100.0.130 (tcp/443)', 'G06 · intermedio (docente y admin)', 'Página HTML «solo docentes»'],
+    ], [2.3 * cm, 3.6 * cm, 3.2 * cm, 4.2 * cm, 3.7 * cm]))
+    story.append(P('Los servicios de prueba responden en cada IP de recurso; si existe <font name="Mono">&lt;recurso&gt;.html</font> '
+                   'junto a svc.py, un GET / devuelve la página (infraestructura/files/paginas/). Así la demostración de R2 '
+                   'usa la misma URL desde dos roles y solo cambia el resultado (§4.4).', 'n'))
+    story.append(PageBreak())
 
 
 # ------------------------------------------------------------------ 2. HLD
@@ -264,7 +301,25 @@ def seccion_2(story):
          'Caída de ONOS-1 + Atomix-1: ONOS-2 toma los 6 switches en ~11 s'],
         ['DHCP (Kea + dhcrelay en Core-1)', 'Una subred por rol (10.(rol×10).0.0/24)',
          'El hook avisa cada concesión; identity fija la terna puerto–MAC–IP'],
+        ['DNS (zona campus.lab)', 'Nombres de los servicios de la intranet', 'Kea lo entrega por DHCP; recurso G11 permitido a todos los roles'],
+        ['Servicios de recursos (svc.py + páginas)', 'Un servidor por IP de recurso; HTML para Portal, Mesa de Ayuda y Notas',
+         'Banner en TCP/UDP para nc; /descarga?mb=N para R4'],
+        ['Puertos de acceso (g05-puertos-acceso)', 'Levanta ens6 (IDS) y ens7 (usuarios) de R-SW1 al arrancar',
+         'Antes de g05-espejo; quita PORT_DOWN en OpenFlow'],
+        ['Proxy web de la demo (proxy-web.py)', 'Ver en un navegador lo que ve un usuario simulado',
+         'Escucha en 127.0.0.1 de Alumno y conecta desde el namespace del usuario (setns)'],
     ], [4.4 * cm, 5.6 * cm, 7 * cm]))
+    story.append(KeepTogether([P('2.9 Arranque y operación del slice', 'h2'),
+                               P('Orden de arranque que deja el slice operativo sin intervención, y procedimientos ante '
+                                 'las fallas que se observaron en la operación real (§4.7).', 'n')] + flujo([
+        ('Switches: OVS + g05-paper-local (reglas LOCAL in-band, timer 10 s)', '#EEF4FB'),
+        ('g05-redundancia-ports + g05-redundancia (BFD + Fast Failover, timer 30 s)', '#F9FAFB'),
+        ('R-SW1: g05-puertos-acceso (ens6/ens7 UP) → g05-espejo (GRE al IDS)', '#FFF7E6'),
+        ('Atomix ×3 → ONOS ×2 con allowExtraneousRules/Groups = true', '#EEF4FB'),
+        ('identity + aaa-agent → reconcilian sesiones y reglas de R1–R4', '#F9FAFB'),
+        ('reset-demo.sh: sin sesiones, bloqueos ni límites; verifica servicios', '#E7F5EC'),
+    ], [(3, 'si Atomix falla', 'Recrear su estado (§4.7):\nbloquear 6653 → ONOS → netcfg', '#FBEAEA')],
+        'Arranque del slice', 'Figura 7. Orden de arranque y recuperación del plano de control.')))
     story.append(PageBreak())
 
 
@@ -428,6 +483,39 @@ def seccion_3(story):
         'no se requieren appliances. Recursos medidos: ONOS 888 MB y 2,6–3,6 % de CPU; OVS 50 MB y 1 % de CPU.',
     ])
     story.append(PageBreak())
+    story.append(P('3.5.6 Ocupación de tablas: acceso frente a núcleo, y aplicaciones de ONOS', 'h3'))
+    story.append(P('Medido el 11/12/2026 con 4 sesiones activas (alu01 y 3 invitados) contando las entradas de '
+                   '<font name="Mono">ovs-ofctl dump-flows</font> por cookie, y por appId en la REST de ONOS (Anexo B).', 'n'))
+    story.append(tabla([
+        ['Switch', 'Papel', 'Entradas', 'Tablas', 'Origen de las entradas', 'Crece con'],
+        ['R-SW1', 'Acceso (usuarios)', '125', 'T0–T5', '105 r2ctl/identity (R1–R4) · 12 redundancia · 4 in-band · '
+         '4 ONOS core · 2 meters', 'usuarios del switch'],
+        ['Core-1', 'Núcleo + router', '112', 'T0', '68 redundancia · 27 servicios (VLAN) · 10 in-band · 7 ONOS core · '
+         '4 grupos FF', 'enlaces y segmentos'],
+        ['Core-2', 'Núcleo', '76', 'T0', '68 redundancia · 4 in-band · 4 ONOS core · 4 grupos FF', 'enlaces'],
+        ['R-SW2', 'Acceso (sin usuarios)', '48', 'T0', '40 redundancia · 4 in-band · 4 ONOS core · 2 grupos FF', 'enlaces'],
+    ], [1.6 * cm, 2.6 * cm, 1.8 * cm, 1.3 * cm, 7.1 * cm, 2.6 * cm]))
+    story.append(Spacer(1, 4))
+    story.append(tabla([
+        ['Aplicación de ONOS', 'Entradas que instala', 'Efecto en la escalabilidad'],
+        ['edu.pucp.r2ctl (identity por REST)', '72 + ~7 por usuario, solo en su switch de acceso',
+         'Tabla del switch y almacén distribuido de ONOS crecen con los usuarios; el sondeo de estadísticas (5 s) también'],
+        ['lldpprovider', '1–2 por switch (LLDP/BDDP → controlador)', 'Crece con los enlaces, no con los usuarios'],
+        ['hostprovider', '1–4 por switch (ARP → controlador)', 'Crece con los hosts; riesgo ante tormentas de ARP'],
+        ['org.opencord.aaa + sadis', '1 por switch (EAPOL → controlador)', 'Crece con la tasa de logins; un supplicant por puerto'],
+        ['org.g05.inband, openflow, drivers, gui', '0', 'In-band y redundancia son locales (allowExtraneousRules): ONOS no '
+         'las almacena ni sincroniza'],
+    ], [4.4 * cm, 5 * cm, 7.6 * cm]))
+    story += lista([
+        '<b>La política por usuario vive solo en el borde.</b> El núcleo usa una tabla y no tiene ninguna entrada por '
+        'usuario: 1 000 usuarios más en R-SW1 no cambian Core-1 ni Core-2. Un acceso prohibido, un spoofing o un ataque '
+        'se descarta en el primer switch, antes de consumir el núcleo.',
+        '<b>Sin forwarding reactivo ni intents</b> (fwd desactivada, 0 intents): ningún flujo de datos genera packet-in. La '
+        'carga del controlador escala con los logins y las sesiones, no con el tráfico.',
+        '<b>Límites reales del plano de control:</b> la app AAA (un supplicant autenticado por puerto, verificado en §4.7) y '
+        'el sondeo de estadísticas, que fija el tiempo de detección de R4 (~12–14 s) y crece con el número de reglas.',
+    ])
+    story.append(PageBreak())
 
 
 # ------------------------------------------------------------------ 4. pruebas
@@ -479,7 +567,7 @@ def seccion_4(story):
     story.append(tabla([
         ['Nivel', 'Qué valida', 'Herramienta / script', 'Resultado'],
         ['Unitarias (módulo aislado)', 'Funciones de R1–R4, redundancia e identity, con FreeRADIUS y Suricata reales donde aplica',
-         'pytest (pruebas/unitarias, 125 casos)', '125/125 PASS'],
+         'pytest (pruebas/unitarias, 126 casos)', '126/126 PASS'],
         ['Funcionales R1', 'Accesos inválidos, latencia y autenticaciones/s con 802.1X real', 'prueba-r1.sh', '21/21 bloqueados'],
         ['Funcionales R2', 'Matriz rol × recurso con 802.1X real y trazabilidad', 'r2ctl verify, prueba-r2-trazabilidad.sh', '216/216; 53/53 registrados'],
         ['Escala R2', 'Reglas, CPU/RAM y tiempo de alta con 0–200 sesiones', 'prueba-r2-escala.sh', 'Lineal, 30–54 sesiones/s'],
@@ -487,6 +575,10 @@ def seccion_4(story):
         ['Carga R3', 'Sesiones maliciosas/s sin degradación', 'carga-ids.sh', '400/s sin pérdidas'],
         ['Funcionales R4', 'DDoS de una fuente y distribuido con testigo', 'prueba-r4.sh', '2/2, 3/3 fuentes, 0 falsos'],
         ['Falla', 'Caída de enlaces, de Core-1 y del dominio DF1', 'prueba-fallas.sh, prueba-caida-df1.sh', '5/5 sin corte; 6/6 en 11 s'],
+        ['Demostración R2', 'Misma URL desde dos roles (docente y alumno), en terminal y en navegador',
+         'curl en namespaces, proxy-web.py', 'doc01 sí, alu01 no'],
+        ['Re-ejecución R3/R4', 'Las dos suites tras recrear Atomix (11/12/2026)', 'prueba-r3.sh, prueba-r4.sh', '8/8; 2/2, 0 falsos'],
+        ['Operación', 'Reinicio del VNRT, Atomix dañado, registro cortado, dos supplicants', '§4.7', '4 fallas resueltas'],
     ], [3.2 * cm, 6.4 * cm, 4.4 * cm, 3 * cm]))
     story.append(PageBreak())
     gi.seccion_6(story)
@@ -540,9 +632,44 @@ def seccion_4(story):
         ['Alta de una sesión hasta tener sus reglas en OVS (mediana de 10)', '578 ms', '1 325 ms'],
         ['Ráfaga de 50 sesiones nuevas', '927 ms (54 sesiones/s)', '1 655 ms (30 sesiones/s)'],
     ], [9 * cm, 4 * cm, 4 * cm]))
+    story.append(P('Demostración por rol: la misma URL, distinto resultado (11/12/2026)', 'h3'))
+    story.append(P('Cada usuario se autentica por 802.1X en su namespace de la VM Alumno y pide la misma página. En el '
+                   'navegador, pruebas/proxy-web.py abre las conexiones desde el namespace del usuario, de modo que pasan '
+                   'por las mismas reglas de R1/R2 que cualquier otro tráfico suyo.', 'n'))
+    story.append(tabla([
+        ['Petición', 'alu01 (alumno, 10.20.0.105)', 'doc01 (docente, 10.30.0.107)'],
+        ['http://10.100.0.130:443/ (Notas, G06)', 'Sin respuesta: descartado en T4 de R-SW1',
+         'Página «Registro de notas · Acceso solo docentes»'],
+        ['http://10.100.1.10/ (Portal, G10)', 'Página del Portal', 'Página del Portal'],
+        ['http://10.100.1.150/ (Mesa de Ayuda, G12)', 'Página de Mesa de Ayuda', 'Página de Mesa de Ayuda'],
+        ['http://10.100.0.130/ (Notas por tcp/80)', 'Sin respuesta', 'Sin respuesta: G06 solo permite tcp/443'],
+    ], [5.2 * cm, 5.6 * cm, 6.2 * cm]))
     story.append(PageBreak())
     gi.seccion_7(story)
     sin_salto(story)
+    story.append(P('Re-ejecución de R3 y R4 tras recrear Atomix (11/12/2026)', 'h3'))
+    story.append(P('Las dos suites se volvieron a correr sin cambios en el slice recuperado (§4.7); la salida completa está '
+                   'en el Anexo B.', 'n'))
+    story.append(tabla([
+        ['R3 (prueba-r3.sh)', 'Atacante bloqueado a los', 'R3 (prueba-r3.sh)', 'Atacante bloqueado a los'],
+        ['Escaneo de puertos (nmap SYN)', '1,3 s', 'Spoofing interno (misma subred)', '2,4 s'],
+        ['Barrido ICMP', '1,1 s', 'Inyección SQL', '0,3 s'],
+        ['Escaneo de red (nmap -sn -PS80)', '0,8 s', 'Path traversal', '0,3 s'],
+        ['Spoofing externo', '0,5 s', 'Bot: 60 requests HTTP', '0,9 s'],
+    ], [5 * cm, 3.5 * cm, 5 * cm, 3.5 * cm]))
+    story.append(Spacer(1, 4))
+    story.append(tabla([
+        ['R4 (prueba-r4.sh)', 'Una fuente (alu01)', 'Distribuido (alu01 + 2 invitados)'],
+        ['Falsos positivos con 60 s de descargas a toda velocidad', '0', '0'],
+        ['Recibe la víctima con el ataque', '77,2 Mbit/s · 7 697 pps', '125,3 Mbit/s · 12 493 pps'],
+        ['Fuentes identificadas / tiempo', '1/1 · 12,6 s', '3/3 · 13,7 s'],
+        ['Mitigación (MITIGACION_APLICADA)', '115 ms', '116–170 ms'],
+        ['Recibe la víctima con el límite', '2,0 Mbit/s', '5,5 Mbit/s'],
+        ['Testigo legítimo durante el ataque', '1 092 Mbit/s, sin limitar', '1 061 Mbit/s, sin limitar'],
+        ['Retiro del límite tras el ataque', '39,3 s', '38,1 s'],
+    ], [6.6 * cm, 4.6 * cm, 5.8 * cm]))
+    story.append(P('En el escenario distribuido la sesión de alu01 venció durante la inundación (LIMITE_LEVANTADO con causa '
+                   '«sin sesión»); sin sesión, T0 descarta todo su tráfico, por lo que la víctima siguió protegida.', 'n'))
     story.append(P('4.6 Pruebas de falla del plano de control', 'h2'))
     story.append(tabla([
         ['Prueba (prueba-fallas.sh)', 'Resultado', 'Respaldo usado'],
@@ -553,6 +680,30 @@ def seccion_4(story):
         ['T5 · cae Core-1 ↔ Core-2', 'Core-2 mantiene ONOS-1 y ONOS-2', 'R-SW2 entrega a Core-2 por su enlace directo'],
         ['DF1 · se detienen ONOS-1 y Atomix-1 (prueba-caida-df1.sh)', 'ONOS-2 master de 2/6 a los 8 s y 6/6 a los 11 s', 'Atomix sigue con 2 de 3 votos'],
     ], [5.6 * cm, 5.6 * cm, 5.8 * cm]))
+    story.append(P('4.7 Pruebas de operación: fallas reales y su corrección (11/12/2026)', 'h2'))
+    story.append(P('Tras un reinicio completo del VNRT el slice no volvió solo. Cada falla se diagnosticó con evidencia, se '
+                   'corrigió en el código o en el procedimiento y se volvió a probar.', 'n'))
+    story.append(tabla([
+        ['Síntoma', 'Causa encontrada', 'Corrección', 'Verificación'],
+        ['ONOS sin clúster utilizable; elecciones de líder fallan sin parar',
+         'Estado de Atomix dañado («Class is not registered: Leadership» en la partición del sistema)',
+         'Recrear el estado de los 3 Atomix; antes de arrancar ONOS bloquear el 6653 y restaurar netcfg y '
+         'allowExtraneousRules/Groups para que no borre las reglas in-band',
+         '2 nodos READY, 6/6 switches, 18 enlaces, 0 errores de Atomix'],
+        ['Ningún login 802.1X responde (EAPOL con 0 paquetes)',
+         'ens7 (usuarios) y ens6 (IDS) de R-SW1 quedan DOWN tras el reinicio; g05-redundancia solo levanta el fabric',
+         'Nuevo servicio g05-puertos-acceso (Linux UP + quitar PORT_DOWN en OpenFlow), antes de g05-espejo',
+         'Puerto bajado a mano vuelve a UP; alu01 EAP-Success, IP 10.20.0.105'],
+        ['GET /identity/incidents falla; prueba-r4.sh se cae',
+         'Dos líneas del 24/11 a medio escribir en incidentes.jsonl (append cortado por un apagado)',
+         'leer_incidentes omite líneas inválidas; el registro no se modifica',
+         'Prueba unitaria nueva (126/126); prueba-r4.sh completa'],
+        ['Demostración de R4 sin detección',
+         'Un segundo login 802.1X (adm01) en el mismo puerto: la app AAA mantiene un supplicant por puerto y las '
+         'sesiones de alu01 y adm01 se expulsaban cada ~30 s',
+         'Cerrar el login ajeno; en la demo, un solo usuario 802.1X por puerto (el resto como invitados)',
+         'alu01 estable; ataque detectado y mitigado en 144 ms'],
+    ], [3.4 * cm, 4.6 * cm, 5 * cm, 4 * cm]))
     story.append(PageBreak())
 
 
@@ -568,9 +719,10 @@ def seccion_5(story):
                       'aaa-agent.py, policy.yaml, topology.yaml, instalar-identity.sh'],
         ['infraestructura/', 'Playbooks de Ansible (onos, cluster, redundancia, servicios, dhcp), bootstrap in-band, '
                              'app org.g05.inband, g05-redundancia.py, R1 (r1-identidad.sh, g05-bloqueo.py), IDS (ids-setup.sh, '
-                             'g05.rules, ids-agent.py, g05-espejo.sh), Core-1 (nftables, g05-servicios.py)'],
+                             'g05.rules, ids-agent.py, g05-espejo.sh), Core-1 (nftables, g05-servicios.py), servicios de '
+                             'recursos (svc.py, paginas/*.html), g05-puertos-acceso (.sh y .service)'],
         ['pruebas/', 'Pruebas funcionales, de carga y de falla (prueba-r1/r2/r3/r4, escala, carga-ids, fallas, caída DF1, '
-                     'reset-demo.sh) y pruebas/unitarias (pytest)'],
+                     'reset-demo.sh, incidentes.sh), proxy-web.py (navegador como un usuario) y pruebas/unitarias (pytest)'],
         ['documentacion/', 'Este reporte (generar_reporte_final.py), informes del Lab 7, guion de la sustentación y evidencias'],
     ], [3.2 * cm, 13.8 * cm]))
     story.append(P('Instalación y ejecución (resumen del README)', 'h2'))
@@ -596,11 +748,56 @@ def seccion_5(story):
         '<b>Seguridad del repositorio:</b> no se versionan contraseñas, secretos RADIUS, claves ni certificados; Ansible '
         'los genera en credentials/, excluida por .gitignore.',
     ])
+    story.append(P('Guion de la demostración en vivo (resumen del README)', 'h2'))
+    story.append(tabla([
+        ['Req.', 'Dónde', 'Qué se muestra'],
+        ['R1', 'Alumno: sudo g05-r1 login u-alu alu01; dhcp', 'EAP-Success, IP de la subred del rol, sesión VINCULADO en identity; '
+         'certificado revocado o cuenta con 5 fallos rechazados'],
+        ['R2', 'Alumno: curl a http://10.100.0.130:443/ desde u-alu y u-doc; o proxy-web.py en el navegador',
+         'La misma URL: doc01 ve «Registro de notas», alu01 no obtiene respuesta; ambos ven Portal y Mesa de Ayuda'],
+        ['R3', 'Alumno: nmap / hping3 / curl malicioso desde u-alu; ONOS-1: incidentes.sh',
+         'Alerta del IDS → bloqueo T2 en &lt; 1 s; el testigo sigue con servicio'],
+        ['R4', 'Alumno: hping3 -A -d 1200 -i u100 a 10.100.1.150; ONOS-1: tail de incidentes.jsonl; Recursos: rx de ens4',
+         'DDOS_DETECTADO ~12 s, MITIGACION_APLICADA ~130 ms; la víctima baja a 2 Mbit/s; el testigo descarga a ~1 Gbit/s'],
+        ['Cierre', 'Mac: bash pruebas/reset-demo.sh', 'Sin sesiones, bloqueos ni límites; clúster READY y 6/6 switches'],
+    ], [1.4 * cm, 7.2 * cm, 8.4 * cm]))
+    story.append(P('Durante la demostración de R4 solo debe haber un usuario 802.1X en el puerto de R-SW1 (la app AAA '
+                   'atiende un supplicant por puerto); el testigo y los bots entran como invitados.', 'n'))
     story.append(PageBreak())
 
 
+def _insertar_antes(story, parte, titulo, nuevos):
+    """Inserta `nuevos` en `parte` antes del encabezado cuyo texto es `titulo` y lo agrega a `story`."""
+    i = next((k for k, x in enumerate(parte) if getattr(x, 'text', None) == titulo), len(parte))
+    story += parte[:i] + nuevos + parte[i:]
+
+
 def seccion_6(story):
-    gi.seccion_8_9(story)
+    parte = []
+    gi.seccion_8_9(parte)
+    _insertar_antes(story, parte, 'Repositorio', lista([
+        '<b>La operación también es parte del diseño.</b> El 11/12/2026 un reinicio del VNRT dejó el estado de Atomix '
+        'dañado, los puertos de acceso abajo y una línea cortada en el registro de incidentes. Las tres fallas quedaron '
+        'corregidas en el código o en un procedimiento documentado (§4.7), y R1–R4 se volvieron a verificar de punta a '
+        'punta en el slice recuperado.',
+        '<b>La política en el borde es lo que hace escalar al núcleo.</b> Con la misma carga, R-SW1 tiene 125 entradas en '
+        '6 tablas y los cores 76–112 en una sola, ninguna por usuario (§3.5.6). Sin forwarding reactivo, el controlador '
+        'escala con los logins y no con el tráfico.',
+    ]))
+
+
+def anexos(story):
+    parte = []
+    gi.anexos(parte)
+    extra = []
+    r4 = gi.leer('r4.txt')
+    if r4:
+        extra += [Spacer(1, 6), P('Salida de prueba-r4.sh (11/12/2026).', 'n'), gi.codigo(r4)]
+    reglas = gi.leer('reglas.txt')
+    if reglas:
+        extra += [Spacer(1, 6), P('Entradas por switch según su origen (ovs-ofctl dump-flows, cookie), base de §3.5.6.', 'n'),
+                  gi.codigo(reglas)]
+    _insertar_antes(story, parte, 'Anexo C. Salida de pytest -v', extra)
 
 
 # ------------------------------------------------------------------ armado
@@ -622,7 +819,7 @@ def main():
     seccion_4(story)
     seccion_5(story)
     seccion_6(story)
-    gi.anexos(story)
+    anexos(story)
     doc = SimpleDocTemplate(str(SALIDA), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.8 * cm,
                             bottomMargin=1.8 * cm, title='G05 · Reporte final del proyecto TEL354',
                             author='Grupo 05 · TEL354', subject='Examen 2: arquitectura, HLD, LLSD, pruebas y código')

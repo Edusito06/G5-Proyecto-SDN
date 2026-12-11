@@ -146,6 +146,18 @@ def test_alerta_sin_origen_identificable_no_bloquea(idn):
     assert idn.blocks == {}
 
 
+def test_registro_con_lineas_cortadas_sigue_legible(idn):
+    """Un append cortado por un apagado (caso real del 24/11/2026) no debe tumbar
+    GET /identity/incidents: la línea dañada se omite y el resto se devuelve."""
+    with open(idn.INCIDENTES, 'w') as fh:
+        fh.write('{"ts": 10, "ev": "A"}\n'
+                 '{"fecha": "2026-11-24T07:08:53+0000", "ts": 1795504133{"ts": 20, "ev": "B"}\n'
+                 '\n[1, 2]\n'
+                 '{"ts": 30, "ev": "C"}\n')
+    assert [r['ev'] for r in idn.leer_incidentes()] == ['A', 'C']
+    assert [r['ev'] for r in idn.leer_incidentes(desde=15)] == ['C']
+
+
 # ------------------------------------------------------------ R2: trazabilidad
 def test_intento_denegado_se_registra_sin_bloquear(idn):
     aprobar(idn, 'alu01', 200)

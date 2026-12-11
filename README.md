@@ -6,6 +6,13 @@ Solución SDN para una red de campus académico desplegada sobre el *private clo
 
 Requerimientos del grupo: **R1** (control de acceso por rol), **R2** (protección de recursos privilegiados) y **R3** (detección y mitigación de ataques encubiertos en la intranet). Como grupo de 4 se suma **R4** (detección de DDoS por consumo de ancho de banda y mitigación por fuente).
 
+**Entregables del Examen 2** (carpeta `documentacion/`):
+
+| Archivo | Contenido | Cómo se genera |
+|---|---|---|
+| [`G05_Reporte_Final_TEL354.pdf`](documentacion/G05_Reporte_Final_TEL354.pdf) | Arquitectura final, HLD de todos los módulos, LLSD con APIs y análisis cuantitativo, plan de pruebas con resultados, código y conclusiones | `python3 documentacion/generar_reporte_final.py` |
+| [`G05_Rubrica_Autoevaluacion.pdf`](documentacion/G05_Rubrica_Autoevaluacion.pdf) (y `.xlsx`) | Rúbrica con autoevaluación; cada criterio apunta a su sección del reporte | `python3 documentacion/generar_rubrica.py <rubrica.xlsx>` |
+
 ---
 
 ## Contenido
@@ -18,6 +25,8 @@ Requerimientos del grupo: **R1** (control de acceso por rol), **R2** (protecció
 - [Verificación](#verificación)
 - [Pruebas unitarias](#pruebas-unitarias)
 - [Pruebas de falla y resultados](#pruebas-de-falla-y-resultados)
+- [Demostración en vivo](#demostración-en-vivo)
+- [Operación y recuperación del slice](#operación-y-recuperación-del-slice)
 - [Decisiones técnicas y lecciones](#decisiones-técnicas-y-lecciones)
 - [Demo R2 (slice anterior)](#demo-r2-slice-anterior)
 - [Hoja de ruta](#hoja-de-ruta)
@@ -287,6 +296,21 @@ sequenceDiagram
 
 Core-1 no reenvía IPv4 entre segmentos. En esta fase, R-SW1 solo deja pasar del Alumno **ARP, DHCP e ICMP a su gateway**. El acceso a los servicios institucionales lo abrirán R1 (autenticación) y R2 (política por rol).
 
+### Servicios de la intranet y nombres DNS
+
+Kea entrega a cada usuario el DNS `10.100.1.130`, autoritativo de la zona `campus.lab` (con resolución inversa). Cada usuario simulado de la VM Alumno tiene además `/etc/netns/u-*/resolv.conf` con ese servidor y `search campus.lab`.
+
+| Servicio | Nombre DNS | IP | Recurso R2 | Contenido |
+|---|---|---|---|---|
+| Portal | `portal.campus.lab` | 10.100.1.10 | G10 · general | Página HTML (`paginas/portal.html`) |
+| Mesa de Ayuda | `mesa-ayuda.campus.lab` | 10.100.1.150 | G12 · general, también cuarentena | Página HTML (`paginas/mesa-ayuda.html`) |
+| DNS | `dns.campus.lab` | 10.100.1.130 | G11 · general | DNS de `campus.lab` |
+| LDAP | `ldap.campus.lab` | 10.100.0.18 | G02 · crítico | OpenLDAP |
+| RADIUS | `radius.campus.lab` | 10.100.0.34 | G03 · crítico | FreeRADIUS |
+| Notas | — | 10.100.0.130 (tcp/443) | G06 · docente y admin | Página HTML «solo docentes» (`paginas/notas.html`) |
+
+`svc.py` (VM Recursos, servicio `g05-svc`) responde en cada IP de recurso: un banner para `nc`, `/descarga?mb=N` para R4 y, si existe `<recurso>.html` junto al script, esa página en `GET /`.
+
 ---
 
 ## Estado actual
@@ -301,6 +325,9 @@ Core-1 no reenvía IPv4 entre segmentos. En esta fase, R-SW1 solo deja pasar del
 | **R1** 802.1X (EAP-TLS) dinámico con roles por LDAP | ✅ Los 6 roles por autenticación real (216 pruebas, 0 discrepancias); 21/21 accesos inválidos bloqueados; bloqueo al 5.º fallo; multirol; EAP-TLS en 82 ms; ~33 auth/s |
 | **R4** DDoS por ancho de banda + meter por fuente | ✅ Una fuente y ataque distribuido: fuentes identificadas en ~14 s, la víctima pasa de 75–125 a 2–6 Mbit/s, el testigo nunca se limita, 0 falsos positivos |
 | **R3** IDS Suricata + mitigación por ONOS | ✅ 8/8 ataques detectados y mitigados en 0,3–4,7 s, 0 falsos positivos, el testigo nunca se afecta |
+| Re-ejecución tras recuperar el slice (11/12/2026) | ✅ R1 y R2 en vivo; R3 8/8 en 0,3–2,4 s; R4 2/2 (12,6 y 13,7 s, mitigación 115–170 ms), 0 falsos positivos |
+| DNS `campus.lab` y páginas web por recurso | ✅ 5 nombres resuelven; Portal, Mesa de Ayuda y Notas en HTML; misma URL, distinto resultado según el rol |
+| Arranque tras reinicio del VNRT | ✅ `g05-puertos-acceso` levanta los puertos de acceso; procedimiento de recuperación de Atomix documentado |
 
 ---
 
@@ -332,6 +359,8 @@ Core-1 no reenvía IPv4 entre segmentos. En esta fase, R-SW1 solo deja pasar del
 │   │   ├── g05-servicios.py      Segmentos de servicio (apply | status | remove)
 │   │   ├── g05-core1-router.nft  Firewall de Core-1 como router
 │   │   ├── servidores.sh, svc.py IPs por recurso, ruta de vuelta y servicios de prueba
+│   │   ├── paginas/              Páginas HTML de Portal, Mesa de Ayuda y Notas (las sirve svc.py)
+│   │   ├── g05-puertos-acceso.*  R-SW1: levanta ens6 (IDS) y ens7 (usuarios) al arrancar
 │   │   ├── r1-identidad.sh       OpenLDAP + FreeRADIUS (EAP-TLS) + PKI de prueba
 │   │   ├── g05-bloqueo.py        R1-03: bloqueo de cuentas por intentos fallidos (ldap-radius)
 │   │   ├── kea-dhcp4.conf, g05-kea-hook.sh  Subred por rol y aviso de concesiones a identity
@@ -342,7 +371,7 @@ Core-1 no reenvía IPv4 entre segmentos. En esta fase, R-SW1 solo deja pasar del
 │   ├── templates/                Plantilla del perfil estático anterior
 │   └── evidencia/                Evidencia JSON generada en el slice
 ├── pruebas/
-│   ├── unitarias/                pytest: r2ctl, identity, R4, redundancia y las 12 del Lab 7 (125 pruebas)
+│   ├── unitarias/                pytest: r2ctl, identity, R4, redundancia y las 12 del Lab 7 (126 pruebas)
 │   ├── prueba-fallas.sh          Pruebas de caída de enlaces y de Core-1
 │   ├── prueba-caida-df1.sh       Caída de ONOS-1 + Atomix-1 y toma de control de ONOS-2
 │   ├── prueba-r1.sh              R1: accesos inválidos, latencia de autenticación y auth/s
@@ -351,7 +380,9 @@ Core-1 no reenvía IPv4 entre segmentos. En esta fase, R-SW1 solo deja pasar del
 │   ├── prueba-r3.sh              R3: falsos positivos y 8 ataques con tiempo de mitigación
 │   ├── prueba-r4.sh              R4: DDoS de una fuente y distribuido, víctima y testigo
 │   ├── carga-ids.sh              R3: sesiones maliciosas/s que el IDS soporta sin pérdidas
-│   └── incidentes.sh             R3: registro consolidado de incidentes (tabla y CSV)
+│   ├── incidentes.sh             R3: registro consolidado de incidentes (tabla y CSV)
+│   ├── proxy-web.py              Navegador del Mac -> túnel SSH -> namespace de un usuario (demo R2)
+│   └── reset-demo.sh             Deja el slice limpio para la demo y verifica los servicios
 ├── politica/                     R2 sobre el slice final
 │   ├── r2ctl.py                  Compilador y despliegue de la política por ONOS (modo enrutado)
 │   ├── policy.yaml               Recursos G01–G12 y permisos por rol
@@ -364,6 +395,8 @@ Core-1 no reenvía IPv4 entre segmentos. En esta fase, R-SW1 solo deja pasar del
 │   ├── ddos.py                   R4: detector de DDoS por consumo (sin E/S, lo usa identity)
 │   └── g05-r1.sh                 Cliente 802.1X/DHCP por namespace (login | logout | status | dhcp)
 ├── documentacion/
+│   ├── G05_Reporte_Final_TEL354.pdf, generar_reporte_final.py  Reporte final del Ex2 y su generador
+│   ├── G05_Rubrica_Autoevaluacion.pdf/.xlsx, generar_rubrica.py  Rúbrica con autoevaluación
 │   ├── EXP_TEL354_LAB7_G5.pdf    Informe del Lab 7 (arquitectura, políticas, R3/R4, plan de pruebas, métricas)
 │   ├── generar_informe.py        Lo genera desde el repo: matriz desde policy.yaml y resultados desde pytest -v
 │   ├── INFORME_PREVIO_TEL354_LAB7_G5.pdf  Informe previo (decisiones, módulos R1/R2, hipótesis de falla, cobertura)
@@ -503,7 +536,7 @@ Corren en segundos, sin el slice ni la red: importan el código y lo ejercitan c
 
 ```bash
 python3 -m pip install pytest pyyaml
-python3 -m pytest pruebas/unitarias -q        # 125 passed (114 sin red + 11 en el slice)
+python3 -m pytest pruebas/unitarias -q        # 126 passed (115 sin red + 11 en el slice)
 ```
 
 | Suite | Pruebas | Qué comprueba |
@@ -719,6 +752,107 @@ La mitigación cuesta **una regla T2 por atacante**, sin importar cuántos usuar
 
 ---
 
+## Demostración en vivo
+
+Desde una terminal del Mac se entra a cada VM reutilizando los canales SSH ya abiertos (sin contraseña) o con `ssh -p <puerto> ubuntu@10.20.12.7`. Dentro de las VMs `sudo` no pide contraseña. Antes de empezar: `bash pruebas/reset-demo.sh` (Mac, raíz del repo).
+
+| Terminal | VM | Entrar |
+|---|---|---|
+| A, B | Alumno (usuarios simulados en namespaces) | `ssh -S ~/.ssh/ctl-5813 -p 5813 ubuntu@10.20.12.7` |
+| C | ONOS-1 (identity, registro de incidentes) | `ssh -S ~/.ssh/ctl-5806 -p 5806 ubuntu@10.20.12.7` |
+| D | Recursos (servidores víctima) | `ssh -S ~/.ssh/ctl-5811 -p 5811 ubuntu@10.20.12.7` |
+
+Usuarios simulados en la VM Alumno (todos en el puerto 4 de R-SW1, MAC `02:05:00:00:00:XX`):
+
+| MAC | Namespace | Uso en la demo |
+|---|---|---|
+| 01 | `u-inv` | Invitado; testigo legítimo de R3/R4 |
+| 02 | `u-alu` | alu01 (802.1X, rol alumno); atacante |
+| 03 | `u-doc` | doc01 (802.1X, docente) en R2; invitado/bot en R4 |
+| 05 | `u-net` | Invitado/bot en R4 |
+
+> La app AAA de ONOS mantiene **un supplicant 802.1X por puerto**: durante una prueba solo un usuario debe estar autenticado por 802.1X; los demás entran como invitados (`POST /identity/guest/<mac>`). Un segundo `g05-r1 login` expulsa al primero cada ~30 s.
+
+**R1 y R2: misma URL, distinto rol** (terminal A):
+
+```bash
+sudo g05-r1 login u-alu alu01; sudo g05-r1 dhcp u-alu
+sudo ip netns exec u-alu curl -s -m 4 http://10.100.0.130:443/ | grep -o '<title>.*</title>' || echo BLOQUEADO
+sudo g05-r1 logout u-alu
+sudo g05-r1 login u-doc doc01; sudo g05-r1 dhcp u-doc
+sudo ip netns exec u-doc curl -s -m 4 http://10.100.0.130:443/ | grep -o '<title>.*</title>' || echo BLOQUEADO
+sudo ip netns exec u-doc nslookup portal.campus.lab
+sudo g05-r1 logout u-doc
+```
+
+alu01 queda BLOQUEADO; doc01 recibe «Registro de notas · Acceso solo docentes». Para verlo en un navegador, `pruebas/proxy-web.py` abre `127.0.0.1:8081–8083` en Alumno y conecta desde el namespace del usuario:
+
+```bash
+# Mac, raíz del repo
+scp -o ControlPath=~/.ssh/ctl-5813 pruebas/proxy-web.py x@10.20.12.7:/tmp/
+# Alumno
+sudo install -m 755 /tmp/proxy-web.py /usr/local/sbin/g05-proxy-web
+sudo systemd-run --unit g05-proxy-web --collect /usr/bin/python3 /usr/local/sbin/g05-proxy-web u-alu
+# Mac: túnel y navegador en http://localhost:8081 (Mesa de Ayuda), :8082 (Portal), :8083 (Notas)
+ssh -S ~/.ssh/ctl-5813 -O forward -L 8081:127.0.0.1:8081 -L 8082:127.0.0.1:8082 -L 8083:127.0.0.1:8083 x@10.20.12.7
+# Al terminar: en Alumno `sudo systemctl stop g05-proxy-web`; en el Mac el mismo ssh con -O cancel
+```
+
+**R3** (automática): `bash pruebas/prueba-r3.sh` y `bash pruebas/incidentes.sh 30` desde el Mac.
+
+**R4: DDoS en vivo.** Víctima: Mesa de Ayuda (10.100.1.150). Umbrales: una fuente > 50 Mbit/s o 15 000 pps; un recurso > 80 Mbit/s con fuentes que aportan > 10 Mbit/s; 2 lecturas seguidas; límite de 2 Mbit/s por fuente; se levanta tras 30 s bajo la mitad del umbral.
+
+```bash
+# C (ONOS-1): testigo y bots como invitados; luego seguir los eventos de R4
+for m in 01 03 05; do curl -s -X POST localhost:5001/identity/guest/02:05:00:00:00:$m; echo; done
+tail -n0 -f /var/log/g05/incidentes.jsonl | grep --line-buffered -E "DDOS_DETECTADO|MITIGACION_APLICADA|LIMITE_LEVANTADO"
+# A (Alumno): atacante 802.1X e IP para todos
+sudo g05-r1 login u-alu alu01; sudo g05-r1 dhcp u-alu; for ns in u-inv u-doc u-net; do sudo g05-r1 dhcp $ns; done
+# D (Recursos): lo que recibe la víctima cada segundo
+while true; do a=$(cat /sys/class/net/ens4/statistics/rx_bytes); sleep 1; b=$(cat /sys/class/net/ens4/statistics/rx_bytes); echo "víctima recibe $(( (b-a)*8/1000000 )) Mbit/s"; done
+# B (Alumno): testigo descargando en bucle (lanzarlo antes del ataque)
+for i in $(seq 60); do sudo ip netns exec u-inv curl -s -o /dev/null -w "%{speed_download} %{time_connect}\n" "http://10.100.1.150/descarga?mb=50" | awk '{printf "testigo: %d Mbit/s, conexión %.1f ms\n", $1*8/1e6, $2*1000}'; sleep 1; done
+# A: una fuente (~10 000 pps, ~80–100 Mbit/s, 60 s)
+sudo ip netns exec u-alu timeout 60 hping3 -q -A -p 80 -d 1200 -i u100 10.100.1.150
+# A: distribuido (3 fuentes a ~5 000 pps), tras ver LIMITE_LEVANTADO
+for ns in u-alu u-doc u-net; do sudo ip netns exec $ns timeout 60 hping3 -q -A -p 80 -d 1200 -i u200 10.100.1.150 & done; wait
+```
+
+Resultado esperado: `DDOS_DETECTADO` a los ~12–14 s y `MITIGACION_APLICADA` en ~115–170 ms; la víctima baja a 2 Mbit/s (6 Mbit/s con tres fuentes: 3 × 2); el testigo sigue a ~1 Gbit/s; `LIMITE_LEVANTADO` ~40 s después del ataque. La versión automática es `bash pruebas/prueba-r4.sh` (~9 min).
+
+---
+
+## Operación y recuperación del slice
+
+Fallas reales observadas el 11/12/2026 tras un reinicio completo del VNRT, y su corrección:
+
+| Síntoma | Causa | Corrección |
+|---|---|---|
+| Ningún login 802.1X responde | `ens7` (usuarios) y `ens6` (IDS) de R-SW1 quedan DOWN; `g05-redundancia` solo levanta el fabric | `g05-puertos-acceso.service` (habilitado en R-SW1) los levanta antes de `g05-espejo` |
+| ONOS sin clúster; elecciones de líder fallan en bucle | Estado de Atomix dañado (`Class is not registered: io.atomix.core.election.Leadership`) | Recrear el estado de Atomix (abajo) |
+| `GET /identity/incidents` falla | Línea a medio escribir en `incidentes.jsonl` por un apagado | `leer_incidentes` omite líneas inválidas (prueba unitaria) |
+| R4 sin detección en la demo | Dos usuarios 802.1X en el mismo puerto se expulsan mutuamente | Un solo 802.1X por puerto (`sudo g05-r1 logout <ns>` del sobrante) |
+
+**Instalar `g05-puertos-acceso` en R-SW1** (con los archivos copiados a `/tmp`):
+
+```bash
+sudo install -m 755 /tmp/g05-puertos-acceso.sh /usr/local/sbin/g05-puertos-acceso
+sudo install -m 644 /tmp/g05-puertos-acceso.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now g05-puertos-acceso
+```
+
+**Recrear el estado de Atomix** (solo si el clúster no se recupera reiniciando; borra el estado replicado de ONOS):
+
+1. En ONOS-1, respaldar `netcfg`, aplicaciones y configuración de componentes por la REST (`/onos/v1/network/configuration`, `/applications`, `/configuration`).
+2. Detener ONOS en ONOS-1 y ONOS-2, y Atomix en las 3 VMs. Renombrar cada contenedor (`docker rename atomix atomix-roto-<fecha>`) y crearlo de nuevo con el mismo `docker run` de `files/cluster/atomix-run.sh` (el estado vive dentro del contenedor, en `/opt/atomix/data`).
+3. **Antes de arrancar ONOS**, bloquear OpenFlow en ONOS-1 y ONOS-2 (`iptables -I INPUT -p tcp --dport 6653 -j REJECT`): con un Atomix nuevo, `allowExtraneousRules/Groups` vuelven a `false` y ONOS borraría las reglas in-band al conectar los switches.
+4. Arrancar ONOS, restaurar `allowExtraneousRules` y `allowExtraneousGroups` en `true`, la netcfg (AAA/SADIS) y las apps; quitar la regla de iptables.
+5. Reiniciar `g05-identity` y `g05-aaa-agent`, y correr `bash pruebas/reset-demo.sh`. Verificado: 2 nodos READY, 6/6 switches, 18 enlaces, 72 reglas base de r2ctl y 2 meters.
+
+**Ocupación de tablas (11/12/2026, 4 sesiones):** R-SW1 125 entradas en 6 tablas (105 de r2ctl), Core-1 112, Core-2 76 y R-SW2 48, estas tres en una sola tabla y sin entradas por usuario. En ONOS solo instalan reglas `edu.pucp.r2ctl` (identity) y las apps base (LLDP, ARP y EAPOL al controlador); no hay forwarding reactivo ni intents.
+
+---
+
 ## Decisiones técnicas y lecciones
 
 **El VNRT no propaga la caída de portadora.** Si se apaga un extremo de un enlace, el otro sigue en `LIVE`. Un grupo Fast Failover basado solo en el estado del puerto dejaría un lado enviando a un enlace muerto. Por eso la vida de cada puerto la decide **BFD**, que sí detecta la caída en ambos extremos.
@@ -735,7 +869,7 @@ La mitigación cuesta **una regla T2 por atacante**, sin importar cuántos usuar
 | 4 | Las reglas LOCAL se reinstalan cada 10 s y reinician sus contadores | `dl_vlan=0xffff` se almacena como `vlan_tci=0x0000/0x1fff` y la comparación textual nunca coincide | Se escribe directamente en el formato de OVS |
 
 **Otros hallazgos del slice:**
-- Las VMs no tienen salida a Internet (solo ONOS-1, por NAT del Gateway).
+- Las VMs no tienen salida a Internet (solo ONOS-1, por NAT del Gateway, y solo para DNS y HTTP/HTTPS).
 - Las imágenes Docker se copian entre VMs con `docker save | ssh | docker load`, y los paquetes `.deb` (Docker, Kea, relay) se bajan en ONOS-1 y se instalan con `dpkg -i`.
 - ONOS-1 tiene un disco de 5,9 GB: con las imágenes de ONOS (1,45 GB) y Atomix (1 GB) queda sin margen. Hay que vigilar `df -h /` antes de cada cambio.
 - AppArmor impide que `kea-dhcp4 -t` lea archivos fuera de `/etc/kea`, así que la configuración se valida ya instalada.

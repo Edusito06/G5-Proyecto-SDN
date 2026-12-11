@@ -1,0 +1,42 @@
+== Preparación: alu01 (802.1X) e invitados con IP
+  u-alu  10.20.0.105/24   -> Mesa de ayuda: sí
+  u-inv  10.10.0.107/24   -> Mesa de ayuda: sí
+  u-doc  10.10.0.100/24   -> Mesa de ayuda: sí
+  u-net  10.10.0.101/24   -> Mesa de ayuda: sí
+
+=== Falsos positivos: 60 s de descargas legítimas a toda velocidad (testigo y alu01)
+  detecciones durante el tráfico legítimo: 0; subida máxima vista (ACK de la descarga): 01 0 Mbit/s / 872 pps, 02 0 Mbit/s / 884 pps, 03 0 Mbit/s / 1 pps, 05 0 Mbit/s / 1 pps
+
+=== Una fuente volumétrica: alu01 a ~10 000 pps (~100 Mbit/s)
+  antes:   testigo 902 Mbit/s, conexión 2.2 ms (5/5); servidor recibe 0.0 Mbit/s
+  ataque:  1 fuente(s) x 10000 pps; servidor recibe 77.2 Mbit/s, 7697 pps (monitor: 02=4 Mbit/s)
+  fuentes limitadas a los 12.6 s del inicio: ['02'] de ['02']; otras limitadas: ninguna
+  con límite: servidor recibe 2.0 Mbit/s, 200 pps
+    fuente 02: sigue ofreciendo 80 Mbit/s (meter 3)
+  testigo durante el ataque: 1092 Mbit/s, conexión 1.4 ms (5/5); limitado: no
+  fin del ataque: límites levantados 39.3 s después
+
+=== Ataque distribuido: alu01 + 2 invitados a ~5 000 pps cada uno (bajo el umbral individual)
+  antes:   testigo 735 Mbit/s, conexión 2.1 ms (5/5); servidor recibe 0.0 Mbit/s
+  ataque:  3 fuente(s) x 5000 pps; servidor recibe 125.3 Mbit/s, 12493 pps (monitor: 02=13 Mbit/s, 03=12 Mbit/s, 05=12 Mbit/s)
+  fuentes limitadas a los 13.7 s del inicio: ['02', '03', '05'] de ['02', '03', '05']; otras limitadas: ninguna
+  con límite: servidor recibe 5.5 Mbit/s, 552 pps
+    fuente 02: sigue ofreciendo 42 Mbit/s (meter None)
+    fuente 03: sigue ofreciendo 42 Mbit/s (meter 3)
+    fuente 05: sigue ofreciendo 42 Mbit/s (meter 4)
+  testigo durante el ataque: 1061 Mbit/s, conexión 1.0 ms (5/5); limitado: no
+  fin del ataque: límites levantados 38.1 s después
+
+== Registro (DDOS_DETECTADO / LIMITE_LEVANTADO)
+  {"fecha": "2026-12-11T19:27:26+0000", "ev": "DDOS_DETECTADO", "usuario": "alu01", "rol": 2, "mac": "02:05:00:00:00:02", "ip": "10.20.0.105", "fuente": "monitor", "limite_kbps": 2000, "meter": 3, "motivo": "volumétrico", "bps": 769
+  {"fecha": "2026-12-11T19:27:26+0000", "ev": "MITIGACION_APLICADA", "mac": "02:05:00:00:00:02", "ms": 115}
+  {"fecha": "2026-12-11T19:29:33+0000", "ev": "LIMITE_LEVANTADO", "mac": "02:05:00:00:00:02", "duracion_s": 126.7, "ofrecido_bps": 0}
+  {"fecha": "2026-12-11T19:29:51+0000", "ev": "DDOS_DETECTADO", "usuario": "invitado", "rol": 1, "mac": "02:05:00:00:00:03", "ip": "10.10.0.100", "fuente": "monitor", "limite_kbps": 2000, "meter": 3, "motivo": "distribuido contra G1
+  {"fecha": "2026-12-11T19:29:51+0000", "ev": "DDOS_DETECTADO", "usuario": "invitado", "rol": 1, "mac": "02:05:00:00:00:05", "ip": "10.10.0.101", "fuente": "monitor", "limite_kbps": 2000, "meter": 4, "motivo": "distribuido contra G1
+  {"fecha": "2026-12-11T19:29:51+0000", "ev": "MITIGACION_APLICADA", "mac": "02:05:00:00:00:03", "ms": 116}
+  {"fecha": "2026-12-11T19:29:51+0000", "ev": "DDOS_DETECTADO", "usuario": "alu01", "rol": 2, "mac": "02:05:00:00:00:02", "ip": "10.20.0.105", "fuente": "monitor", "limite_kbps": 2000, "meter": 5, "motivo": "distribuido contra G12",
+  {"fecha": "2026-12-11T19:29:51+0000", "ev": "MITIGACION_APLICADA", "mac": "02:05:00:00:00:05", "ms": 136}
+  {"fecha": "2026-12-11T19:29:52+0000", "ev": "MITIGACION_APLICADA", "mac": "02:05:00:00:00:02", "ms": 170}
+  {"fecha": "2026-12-11T19:30:07+0000", "ev": "LIMITE_LEVANTADO", "mac": "02:05:00:00:00:02", "duracion_s": 15.9, "causa": "sin sesión"}
+  {"fecha": "2026-12-11T19:30:46+0000", "ev": "LIMITE_LEVANTADO", "mac": "02:05:00:00:00:03", "duracion_s": 54.7, "ofrecido_bps": 0}
+  {"fecha": "2026-12-11T19:31:56+0000", "ev": "LIMITE_LEVANTADO", "mac": "02:05:00:00:00:05", "duracion_s": 124.7, "ofrecido_bps": 0}

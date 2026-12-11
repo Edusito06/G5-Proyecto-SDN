@@ -1,0 +1,5 @@
+# ovs-ofctl dump-flows br0 en cada switch, 11/12/2026 21:00 UTC, 4 sesiones activas (alu01 + 3 invitados)
+core-1   total  112 | {'redundancia': 68, 'servicios': 27, 'in-band': 10, 'ONOS (r2ctl + core)': 7} | tablas {0: 112} | grupos 4 meters 0
+core-2   total   76 | {'redundancia': 68, 'in-band': 4, 'ONOS (r2ctl + core)': 4} | tablas {0: 76} | grupos 4 meters 0
+r-sw1    total  125 | {'ONOS (r2ctl + core)': 109, 'redundancia': 12, 'in-band': 4} | tablas {0: 33, 1: 13, 2: 2, 3: 5, 4: 58, 5: 14} | grupos 1 meters 2
+r-sw2    total   48 | {'redundancia': 40, 'in-band': 4, 'ONOS (r2ctl + core)': 4} | tablas {0: 48} | grupos 2 meters 0
