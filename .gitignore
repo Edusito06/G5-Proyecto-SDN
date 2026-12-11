@@ -17,3 +17,6 @@ infraestructura/paper-app/target/*
 
 # Medición de cobertura (pytest-cov)
 .coverage
+
+# Generador local del reporte final (no se versiona)
+documentacion/generar_reporte_final.py

@@ -8,10 +8,10 @@ Requerimientos del grupo: **R1** (control de acceso por rol), **R2** (protecció
 
 **Entregables del Examen 2** (carpeta `documentacion/`):
 
-| Archivo | Contenido | Cómo se genera |
-|---|---|---|
-| [`G05_Reporte_Final_TEL354.pdf`](documentacion/G05_Reporte_Final_TEL354.pdf) | Arquitectura final, HLD de todos los módulos, LLSD con APIs y análisis cuantitativo, plan de pruebas con resultados, código y conclusiones | `python3 documentacion/generar_reporte_final.py` |
-| [`G05_Rubrica_Autoevaluacion.pdf`](documentacion/G05_Rubrica_Autoevaluacion.pdf) (y `.xlsx`) | Rúbrica con autoevaluación; cada criterio apunta a su sección del reporte | `python3 documentacion/generar_rubrica.py <rubrica.xlsx>` |
+| Archivo | Contenido |
+|---|---|
+| [`G05_Reporte_Final_TEL354.pdf`](documentacion/G05_Reporte_Final_TEL354.pdf) | Arquitectura final, HLD de todos los módulos, LLSD con APIs y análisis cuantitativo, plan de pruebas con resultados, código y conclusiones |
+| [`G05_Rubrica_Autoevaluacion.pdf`](documentacion/G05_Rubrica_Autoevaluacion.pdf) (y `.xlsx`) | Rúbrica con autoevaluación; cada criterio apunta a su sección del reporte (la genera `documentacion/generar_rubrica.py`) |
 
 ---
 
@@ -395,7 +395,7 @@ Kea entrega a cada usuario el DNS `10.100.1.130`, autoritativo de la zona `campu
 │   ├── ddos.py                   R4: detector de DDoS por consumo (sin E/S, lo usa identity)
 │   └── g05-r1.sh                 Cliente 802.1X/DHCP por namespace (login | logout | status | dhcp)
 ├── documentacion/
-│   ├── G05_Reporte_Final_TEL354.pdf, generar_reporte_final.py  Reporte final del Ex2 y su generador
+│   ├── G05_Reporte_Final_TEL354.pdf  Reporte final del Ex2
 │   ├── G05_Rubrica_Autoevaluacion.pdf/.xlsx, generar_rubrica.py  Rúbrica con autoevaluación
 │   ├── EXP_TEL354_LAB7_G5.pdf    Informe del Lab 7 (arquitectura, políticas, R3/R4, plan de pruebas, métricas)
 │   ├── generar_informe.py        Lo genera desde el repo: matriz desde policy.yaml y resultados desde pytest -v
