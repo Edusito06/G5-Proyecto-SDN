@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de notas · Acceso solo docentes · Intranet G05</title>
+  <style>
+    :root { color-scheme: light; --ink: #172e32; --wine: #6b1f2f; --rose: #ffd9df; --paper: #f6f6ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 Inter, "Segoe UI", sans-serif; }
+    .shell { max-width: 68rem; margin: auto; padding: 0 clamp(1rem, 4vw, 3rem); }
+    .mast, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .mast { padding: 1.4rem 0; }
+    .brand { display: flex; align-items: center; gap: .75rem; font-weight: 650; }
+    .mark { background: var(--ink); color: var(--rose); padding: .28rem .65rem; border-radius: .35rem; font: 700 1.15rem/1.5 ui-monospace, monospace; }
+    .mono, .access h2 { font: 600 .79rem/1.5 ui-monospace, monospace; letter-spacing: .04em; }
+    .hero { background: var(--wine); color: white; display: grid; grid-template-columns: 1.35fr 1fr;
+      gap: 2rem; align-items: center; border-radius: 1.25rem; padding: clamp(1.5rem, 5vw, 4rem); }
+    h1 { font: 500 clamp(3rem, 7vw, 6rem)/.97 "Source Serif 4", Georgia, serif; letter-spacing: -.05em; margin: 0 0 1.4rem; }
+    h1 span { display: block; color: var(--rose); }
+    .hero p { margin: 0; color: #f3dfe3; }
+    .access { border-left: 1px solid #a9616f; padding-left: clamp(1rem, 3.5vw, 2.7rem); }
+    .access h2 { margin: 0 0 1rem; color: var(--rose); }
+    .access ul { list-style: none; margin: 0; padding: 0; }
+    .access li { display: flex; justify-content: space-between; gap: 1rem; padding: .38rem 0; border-bottom: 1px solid #8a3a4a; }
+    .access li:last-child { border-bottom: 0; }
+    .ok { color: #c8f7d6; font-weight: 700; }
+    .no { color: #ffb3bf; font-weight: 700; }
+    .grades { margin: clamp(1.8rem, 4vw, 3.1rem) 0; }
+    .grades h2 { margin: 0 0 .85rem; font-size: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dbe0d6; border-radius: 1rem; overflow: hidden; }
+    th, td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid #e6e9e1; }
+    th { background: #eef0e8; font-size: .85rem; }
+    td.n { font: 600 1rem/1.5 ui-monospace, monospace; }
+    .note { margin-top: 1rem; color: #4a6260; font-size: .92rem; }
+    footer { border-top: 1px solid #d1d8ce; color: #4a6260; padding: 1.15rem 0; font-size: .86rem; flex-wrap: wrap; }
+    @media (max-width: 42rem) {
+      .hero { grid-template-columns: 1fr; }
+      .access { border-left: 0; border-top: 1px solid #a9616f; padding: 1.25rem 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="mast">
+      <div class="brand"><span class="mark">G05</span> Intranet universitaria</div>
+      <span class="mono">TEL354</span>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="titulo">
+        <div>
+          <h1 id="titulo">Registro de <span>notas</span></h1>
+          <p>ACCESO SOLO DOCENTES · Recurso G06 (nivel intermedio) · <span class="mono">10.100.0.130</span></p>
+        </div>
+        <section class="access" aria-labelledby="quien">
+          <h2 id="quien">Quién llega a esta página (política R2)</h2>
+          <ul>
+            <li><span>Docente (rol 3, VLAN 300)</span><span class="ok">PERMITIDO</span></li>
+            <li><span>Admin (rol 5, VLAN 500)</span><span class="ok">PERMITIDO</span></li>
+            <li><span>Alumno (rol 2, VLAN 200)</span><span class="no">BLOQUEADO</span></li>
+            <li><span>Administrativo (rol 4)</span><span class="no">BLOQUEADO</span></li>
+            <li><span>Invitado (rol 1)</span><span class="no">BLOQUEADO</span></li>
+          </ul>
+        </section>
+      </section>
+      <section class="grades" aria-labelledby="registro">
+        <h2 id="registro">TEL354 · Redes Definidas por Software · 2026-2</h2>
+        <table>
+          <thead><tr><th>Código</th><th>Alumno</th><th>Ex1</th><th>Ex2</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">alu01</td><td>Alumno de prueba 01</td><td class="n">15</td><td class="n">—</td><td>Pendiente</td></tr>
+            <tr><td class="mono">alu02</td><td>Alumno de prueba 02</td><td class="n">13</td><td class="n">—</td><td>Pendiente</td></tr>
+            <tr><td class="mono">alu03</td><td>Alumno de prueba 03</td><td class="n">17</td><td class="n">—</td><td>Pendiente</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Datos ficticios de demostración. El servidor responde igual a cualquiera:
+          quien decide si la petición llega es la red. ONOS instala en R-SW1 las reglas del rol
+          con que el usuario se autenticó por 802.1X, y el switch descarta el tráfico de los roles
+          sin permiso antes de que salga del acceso.</p>
+      </section>
+    </main>
+    <footer><span>Redes Definidas por Software</span><span class="mono">G06 · Notas</span></footer>
+  </div>
+</body>
+</html>
