@@ -104,9 +104,18 @@ def log(ev, **kw):
 
 
 def leer_incidentes(desde=0.0):
+    # Una línea a medio escribir (p. ej., la VM se apagó durante un append) no debe
+    # tumbar la consulta: se omite y se sigue con el resto del registro.
+    regs = []
     try:
         with open(INCIDENTES) as fh:
-            regs = [json.loads(x) for x in fh if x.strip()]
+            for x in fh:
+                try:
+                    r = json.loads(x)
+                except ValueError:
+                    continue
+                if isinstance(r, dict):
+                    regs.append(r)
     except OSError:
         return []
     return [r for r in regs if r.get('ts', 0) >= desde]
