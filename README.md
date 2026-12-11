@@ -224,6 +224,7 @@ sequenceDiagram
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | Espejo `g05-ids` (`files/ids/g05-espejo.sh`) | R-SW1, `g05-espejo.service` | Copia ens7 (usuarios) en ambos sentidos a un puerto GRE (`key 4735`) hacia 192.168.0.22. Es un espejo de OVSDB y no toca el pipeline de OpenFlow |
+| Puertos de acceso (`files/g05-puertos-acceso.sh`) | R-SW1, `g05-puertos-acceso.service` | Levanta ens7 (usuarios) y ens6 (IDS) al arrancar: tras un reinicio del VNRT quedaban DOWN y ningún EAPOL llegaba a ONOS |
 | Suricata 7 (`files/ids/ids-setup.sh`) | VM IDS, interfaz `ids-gre` (gretap) | Solo las firmas del G05 (`files/ids/g05.rules`), EVE con MAC de origen |
 | `ids-agent` (`files/ids/ids-agent.py`) | VM IDS | Sigue `eve.json` y envía cada alerta a `identity` (deduplicada 5 s) |
 | Sensor de spoofing | `identity` + regla T1 prioridad 45000 por usuario | Cuenta los paquetes con IP de origen ajena que T1 ya descarta. Si suman 3 o más en una ventana de 10 s (dos lecturas de ONOS), bloquea la MAC sin depender del IDS |

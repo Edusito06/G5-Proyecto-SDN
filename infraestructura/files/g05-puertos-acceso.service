@@ -1,0 +1,13 @@
+[Unit]
+Description=Puertos de acceso de R-SW1 arriba tras el arranque (usuarios ens7, IDS ens6) G05
+After=openvswitch-switch.service network-online.target
+Wants=openvswitch-switch.service
+Before=g05-espejo.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/g05-puertos-acceso ens6 ens7
+
+[Install]
+WantedBy=multi-user.target

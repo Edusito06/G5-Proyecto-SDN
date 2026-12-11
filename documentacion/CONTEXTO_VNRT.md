@@ -81,6 +81,7 @@ Servicios verificados el 24/11 en core-1, core-2, r-sw1, r-sw2, onos-1, ldap-rad
 | core-1, dc-dist, r-sw1 | Segmentos VLAN de servicio | timer `g05-servicios` | `infraestructura/files/g05-servicios.py` | `servicios.yml` |
 | core-1 | Router (tabla nftables `inet g05_router`, servicio `g05-router`) + `g05-dhcrelay` | servicios systemd | `infraestructura/files/g05-core1-router.nft` | `servicios.yml` |
 | r-sw1 | Espejo del puerto de usuarios en GRE hacia el IDS | `g05-espejo.service` | `infraestructura/files/ids/g05-espejo.sh` | a mano (en el repo) |
+| r-sw1 | Puertos de acceso arriba tras un reinicio (usuarios ens7, IDS ens6) | `g05-puertos-acceso.service` | `infraestructura/files/g05-puertos-acceso.sh` (+ `.service`) | a mano (instrucciones en el script) |
 | onos-1, onos-2, atomix-3 | ONOS 2.7 y Atomix 3.1.5 (Docker, red del host) | `/etc/g05-onos` (cluster.json) | `infraestructura/files/cluster/` | `cluster.yml` |
 | onos-1 | **identity** (`g05-identity`, REST :5001) | `/opt/g05/politica/` (identity.py, r2ctl.py, ddos.py, policy.yaml, topology.yaml); sesiones en `/var/lib/r2/sessions.json`; registro de seguridad en `/var/log/g05/incidentes.jsonl` | `politica/` | `politica/instalar-identity.sh` |
 | onos-1, onos-2 | aaa-agent (`g05-aaa-agent`) | `/opt/g05/aaa-agent.py` | `politica/aaa-agent.py` | `instalar-identity.sh` |
