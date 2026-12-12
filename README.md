@@ -23,6 +23,7 @@ Requerimientos del grupo: **R1** (control de acceso por rol), **R2** (protecció
 - [Requisitos](#requisitos)
 - [Despliegue](#despliegue)
 - [Verificación](#verificación)
+- [Guía de la VM Alumno: namespaces, autenticación R1, acceso R2 y proxy web](documentacion/namespaces-r1-r2/README.md)
 - [Pruebas unitarias](#pruebas-unitarias)
 - [Pruebas de falla y resultados](#pruebas-de-falla-y-resultados)
 - [Demostración en vivo](#demostración-en-vivo)
