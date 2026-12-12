@@ -1,6 +1,6 @@
 # Uso de namespaces en la VM Alumno para R1 y R2
 
-Esta demo usa dos identidades en la misma VM. **R1** autentica al usuario por 802.1X/EAP-TLS. **R2** decide a qué servicios llega ese usuario. Ejecuta los comandos en la **consola de la VM Alumno**, salvo donde se indica ONOS-1 o el dispositivo que abre el navegador.
+Esta demo usa dos identidades en la misma VM. **R1** autentica al usuario por 802.1X/EAP-TLS. **R2** decide a qué servicios llega ese usuario. Ejecuta los comandos en la **consola de la VM Alumno**, salvo donde se indica R-SW1, ONOS-1 o el dispositivo que abre el navegador.
 
 | Namespace | Usuario | Rol | Portal G10, `10.100.1.10:443` | Notas G06, `10.100.0.130:443` |
 |---|---|---|---|---|
@@ -31,6 +31,29 @@ sudo ip -n u-alu -4 route get 10.100.1.10
 ```
 
 Se espera una IP de `10.20.0.0/24` y una ruta por `10.20.0.1` con `dev u-alu`. Si el login indica rechazo o falta la dirección, resuelve R1 antes de interpretar un *timeout* como una decisión de R2.
+
+### Verificar la IP, la MAC y la VLAN 200 en R-SW1
+
+Con `alu01` autenticado y con su concesión DHCP, abre la **consola de R-SW1**. Consulta las reglas instaladas en `br0` para la MAC de `u-alu` y el puerto donde entra su tráfico. En esta topología, `ens7` corresponde al puerto OpenFlow 4. [Inventario de R-SW1 y u-alu](../../politica/topology.yaml)
+
+```bash
+MAC=02:05:00:00:00:02
+PUERTO=$(sudo ovs-vsctl get Interface ens7 ofport)
+echo "ens7 = puerto OpenFlow $PUERTO"
+
+# T1: mostrar la regla IPv4 que admite esta combinación de puerto, MAC e IP.
+sudo ovs-ofctl -O OpenFlow13 --no-names dump-flows br0 "table=1,ip,in_port=$PUERTO,dl_src=$MAC" | grep 'nw_src='
+
+# T3: ver qué etiqueta VLAN aplica el switch a las tramas de ese alumno.
+sudo ovs-ofctl -O OpenFlow13 --no-names dump-flows br0 "table=3,in_port=$PUERTO,dl_src=$MAC"
+```
+
+| Regla esperada en R-SW1 | Qué comprobar |
+|---|---|
+| T1 · prioridad `50000` | `in_port=4` y `dl_src=02:05:00:00:00:02` identifican al cliente. `nw_src` debe coincidir con la IPv4 que mostró `u-alu` después de DHCP. La acción es `goto_table:2`. |
+| T3 · prioridad `35000` | Para el mismo puerto y MAC, `push_vlan:0x8100` añade la etiqueta 802.1Q y `set_field:4296->vlan_vid` asigna **VLAN 200**. OVS también puede mostrar el valor en hexadecimal, `0x10c8`. El bit `0x1000` indica etiqueta presente y los 12 bits inferiores contienen `0x0c8` (200). Luego sigue `goto_table:4`. |
+
+La regla de T3 muestra la asignación instalada. Para demostrar que también se usa, ejecuta el `curl` al Portal del paso 2 y vuelve a consultar T3 en R-SW1. El contador `n_packets` de esa regla debería aumentar. [Código que genera T1 y T3](../../politica/r2ctl.py)
 
 ## 2. Alumno: Portal permitido y Notas denegado
 
